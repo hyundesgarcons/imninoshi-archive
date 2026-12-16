@@ -585,12 +585,13 @@ $('uploadForm').addEventListener('submit', async e => {
     // 1. 게시글 먼저 생성
     const ins = await sb
       .from(TABLE)
-      .insert({
-        title: $('upTitle').value.trim(),
-        context: $('upCtx').value.trim(),
-        shot_date: $('upDate').value,
-        author: $('upAuthor').value.trim()
-      })
+    .insert({
+  title: $('upTitle').value.trim(),
+  context: $('upCtx').value.trim(),
+  shot_date: $('upDate').value,
+  author: $('upAuthor').value.trim(),
+  music_url: $('upMusic').value.trim() || null
+})
       .select('id')
       .single();
 
