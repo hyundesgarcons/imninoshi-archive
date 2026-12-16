@@ -301,34 +301,57 @@
   const fmtDate = d => d ? d.replaceAll('-', '.') : '';
 
   // ---------- 목록 그리기 ----------
-  function renderGrid() {
-    grid.innerHTML = '';
-    photos.forEach(p => {
-      const card = document.createElement('article');
-      card.className = 'card';
+  
+let visiblePhotoCount = 4;
 
-      const thumb = document.createElement('div');
-      thumb.className = 'thumb';
-      const img = document.createElement('img');
-      img.src = p.url; img.loading = 'lazy'; img.alt = p.title || '';
-      thumb.appendChild(img);
+function renderGrid() {
+  grid.innerHTML = '';
 
-      const text = document.createElement('div');
-      text.className = 'card-text';
-      const h = document.createElement('h2');   h.textContent = p.title || '';
-      const c = document.createElement('p');    c.className = 'ctx';  c.textContent = p.context || '';
-      const m = document.createElement('div');  m.className = 'meta';
-      const d1 = document.createElement('div'); d1.textContent = fmtDate(p.date);
-      const d2 = document.createElement('div'); d2.textContent = p.author || '';
-      m.append(d1, d2);
-      text.append(h, c, m);
+  const visiblePhotos = photos.slice(0, visiblePhotoCount);
 
-      card.append(thumb, text);
-      card.addEventListener('click', () => { location.hash = '#p-' + p.id; });
-      grid.appendChild(card);
+  visiblePhotos.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const img = document.createElement('img');
+    img.src = p.url;
+    img.loading = 'lazy';
+    img.alt = p.title || '';
+    thumb.appendChild(img);
+
+    const text = document.createElement('div');
+    text.className = 'card-text';
+    const h = document.createElement('h2');
+    h.textContent = p.title || '';
+    const c = document.createElement('p');
+    c.className = 'ctx';
+    c.textContent = p.context || '';
+    const m = document.createElement('div');
+    m.className = 'meta';
+    const d1 = document.createElement('div');
+    d1.textContent = fmtDate(p.date);
+    const d2 = document.createElement('div');
+    d2.textContent = p.author || '';
+    m.append(d1, d2);
+    text.append(h, c, m);
+
+    card.append(thumb, text);
+    card.addEventListener('click', () => {
+      location.hash = '#p-' + p.id;
     });
-    emptyEl.classList.toggle('hidden', photos.length > 0);
-  }
+    grid.appendChild(card);
+  });
+
+  emptyEl.classList.toggle('hidden', photos.length > 0);
+
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  loadMoreBtn.classList.toggle(
+    'hidden',
+    visiblePhotoCount >= photos.length
+  );
+}
 
   // ---------- 화면 전환 (주소 해시 #p-번호 로 관리) ----------
   function showList() {
