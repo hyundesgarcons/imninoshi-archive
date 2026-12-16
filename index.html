@@ -428,6 +428,10 @@ if (e.key === 'ArrowRight' && currentImage < photos[current].images.length - 1) 
 
 
   // ---------- 불러오기 ----------
+  document.getElementById('loadMoreBtn').addEventListener('click', () => {
+  visiblePhotoCount += 4;
+  renderGrid();
+});
   async function loadPhotos() {
     // 게시글 불러오기: 업로드 날짜 최신순
     const { data: posts, error } = await sb
