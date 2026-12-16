@@ -742,6 +742,51 @@ $('uploadForm').addEventListener('submit', async e => {
   // ---------- 시작 ----------
   sb.auth.getSession().then(({ data }) => applyAuth(data.session));
   loadPhotos();
+  const intro = document.querySelector('.intro');
+
+if (intro && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const paragraphs = intro.querySelectorAll('p');
+
+  paragraphs.forEach(p => {
+    const text = p.textContent;
+    p.textContent = '';
+
+    [...text].forEach(char => {
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = char;
+      p.appendChild(span);
+    });
+  });
+
+  const chars = intro.querySelectorAll('.char');
+
+  intro.addEventListener('mousemove', e => {
+    chars.forEach(char => {
+      const rect = char.getBoundingClientRect();
+      const dx = rect.left + rect.width / 2 - e.clientX;
+      const dy = rect.top + rect.height / 2 - e.clientY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 100) {
+        const force = (100 - distance) / 100;
+        const angle = Math.atan2(dy, dx);
+        const move = force * 18;
+
+        char.style.transform =
+          `translate(${Math.cos(angle) * move}px, ${Math.sin(angle) * move}px)`;
+      } else {
+        char.style.transform = '';
+      }
+    });
+  });
+
+  intro.addEventListener('mouseleave', () => {
+    chars.forEach(char => {
+      char.style.transform = '';
+    });
+  });
+}
 </script>
 </body>
 </html>
