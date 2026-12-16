@@ -266,6 +266,12 @@
     <input type="date" id="upDate" required>
     <label>작성자</label>
     <input type="text" id="upAuthor" value="imninoshi">
+    <label>Apple Music 링크 (선택)</label>
+<input
+  type="url"
+  id="upMusic"
+  placeholder="https://music.apple.com/..."
+>
     <div class="err" id="upError"></div>
     <div class="row">
       <button type="button" id="upCancel">취소</button>
@@ -371,7 +377,42 @@ function showDetail(i) {
   $('dCtx').textContent = p.context || '';
   $('dDate').textContent = fmtDate(p.date);
   $('dAuthor').textContent = p.author || '';
+const musicBox = $('dMusic');
+musicBox.innerHTML = '';
 
+if (p.music_url) {
+  try {
+    const musicUrl = new URL(p.music_url);
+
+    if (
+      musicUrl.hostname === 'music.apple.com' &&
+      musicUrl.pathname.split('/').filter(Boolean).length >= 3
+    ) {
+      const embedUrl = new URL(
+        'https://embed.music.apple.com' +
+        musicUrl.pathname +
+        musicUrl.search
+      );
+
+      const player = document.createElement('iframe');
+      player.src = embedUrl.href;
+      player.width = '100%';
+      player.height = '150';
+      player.title = 'Apple Music Player';
+      player.allow = 'autoplay *; encrypted-media *';
+      player.frameBorder = '0';
+
+      musicBox.appendChild(player);
+      musicBox.classList.remove('hidden');
+    } else {
+      musicBox.classList.add('hidden');
+    }
+  } catch {
+    musicBox.classList.add('hidden');
+  }
+} else {
+  musicBox.classList.add('hidden');
+}
   showCurrentImage();
 
   $('dDel').classList.toggle('hidden', !isAdmin);
